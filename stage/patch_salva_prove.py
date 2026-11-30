@@ -1,6 +1,6 @@
 """
 Fa salvare ad analizza_audio.py ogni registrazione analizzata, con tutti i punteggi,
-nella cartella prove/ (accanto al file). Aggiunge anche i punteggi della voce grezza.
+nella cartella prove/ (accanto al file).
 Uso:  cd ~/stage && python patch_salva_prove.py
 Crea analizza_audio.py.bak_prove. Si puo' rilanciare senza danni.
 """
@@ -37,8 +37,7 @@ def salva_prova(percorso, r):
 def analizza(''')
 
 s = sostituisci(s, '    return {\n        "testo": testo,',
-                '    r = {\n        "testo": testo,\n'
-                '        "punteggi_voce_grezza": {k: round(v, 3) for k, v in emo_audio_grezza.items()},')
+                '    r = {\n        "testo": testo,')
 
 s = sostituisci(s, '        "punteggi_finali": {k: round(v, 3) for k, v in combinato.items()},\n    }\n',
                 '        "punteggi_finali": {k: round(v, 3) for k, v in combinato.items()},\n    }\n'

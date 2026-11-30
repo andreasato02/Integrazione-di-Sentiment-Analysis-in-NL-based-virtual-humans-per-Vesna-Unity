@@ -11,9 +11,8 @@ Dato un testo o un file audio, restituisce l'emozione dell'utente:
 1. **Audio → testo:** Whisper (`openai/whisper-small`) trascrive la frase.
 2. **Emozione dal testo:** `MilaNLProc/feel-it-italian-emotion` (anger, joy, sadness, fear).
 3. **Emozione dalla voce:** `hughlan1214/Speech_Emotion_Recognition_wav2vec2-large-xlsr-53_240304_SER_fine-tuned2.0` (anche disgust, surprise, neutral).
-4. **Correzione della voce** (`calibrazione_voce.py`): il modello vocale tende a rispondere "joy" troppo spesso. Una regressione logistica addestrata sulle sue probabilità (train di Emozionalmente) le riequilibra. Attiva di default, disattivabile (vedi sotto).
-5. **Fusione:** modo `equa` con peso della voce 0,8 (default). Il testo vota solo sulle 4 emozioni che conosce; su disgust, surprise e neutral decide la voce. Scelta in base alle prove con la voce reale (vedi sotto).
-6. **Vocabolario del VH:** il campo `emozione_vh` traduce l'etichetta nelle stringhe accettate dal corpo Unity (`happy`, `sad`, `angry`, `fear`, `surprised`, `disgust`, `neutral`).
+4. **Fusione:** modo `equa` con peso della voce 0,8 (default). Il testo vota solo sulle 4 emozioni che conosce; su disgust, surprise e neutral decide la voce. Scelta in base alle prove con la voce reale (vedi sotto).
+5. **Vocabolario del VH:** il campo `emozione_vh` traduce l'etichetta nelle stringhe accettate dal corpo Unity (`happy`, `sad`, `angry`, `fear`, `surprised`, `disgust`, `neutral`).
 
 ## Requisiti
 
@@ -68,7 +67,7 @@ Esempio di risposta (testo):
  "tutte": {"anger": 0.0001, "fear": 0.0002, "joy": 0.9994, "sadness": 0.0002}}
 ```
 
-La risposta audio contiene anche `testo` (trascrizione), `da_testo`, `da_voce`, `da_voce_grezza` (voce senza correzione) e `calibrata`.
+La risposta audio contiene anche `testo` (trascrizione), `da_testo` e `da_voce`.
 
 Campi facoltativi di `/mood/audio`:
 
@@ -76,13 +75,6 @@ Campi facoltativi di `/mood/audio`:
 |---|---|---|---|
 | `peso_audio` | 0-1 | 0.8 | peso della voce nella fusione |
 | `fusione` | `semplice`, `equa` | `equa` | modo di combinare testo e voce |
-| `calibra` | `1`, `0` | `1` | applica la correzione alla voce (`0` = modello originale) |
-
-```bash
-# Stesso audio senza la correzione
-curl -X POST http://127.0.0.1:5001/mood/audio \
-  -F "audio=@percorso/del/file.m4a" -F "calibra=0"
-```
 
 ## Valutazione
 
@@ -110,37 +102,28 @@ Salva `risultati.csv` e stampa accuratezza di testo, voce e fusione, l'effetto d
 Per misurare il modello vocale su più dati si usa [Emozionalmente](https://doi.org/10.5281/zenodo.12616095), un corpus italiano di parlato emotivo recitato (6.902 clip, 431 parlanti, 7 emozioni, licenza CC BY 4.0).
 
 1. Scarica `emozionalmente.zip` da Zenodo (circa 560 MB) ed estrailo, ad esempio in `~/Downloads/emozionalmente` (contiene `audio/` e `metadata/`).
-2. **Valutazione del modello originale** su un campione del test set (parlanti mai visti in addestramento):
+2. Valutazione su un campione del test set (parlanti mai visti in addestramento):
 
    ```bash
    python valuta_emozionalmente.py ~/Downloads/emozionalmente --n 150
    ```
 
    `--n` è il numero di clip per emozione. Stampa accuratezza, richiamo per emozione, matrice di confusione e tempi.
-3. **Correzione e confronto** (circa 12 minuti la prima volta; i calcoli intermedi sono salvati in `cache_*.npz`):
-
-   ```bash
-   python calibra_emozionalmente.py ~/Downloads/emozionalmente
-   ```
-
-   Addestra la correzione sul train, sceglie l'iperparametro sul dev, confronta sul test e salva `calibrazione.npz`.
 
 Risultati sul test set (1.334 clip, solo voce):
 
-| | Modello originale | Con correzione |
-|---|---|---|
-| UAR (media dei richiami) | 46,8% | 56,2% |
-| Accuratezza | 47,1% | 56,4% |
-| Positivo / negativo / neutro | 68,1% | 80,5% |
-| Clip classificate "joy" | 532 | 211 |
+| | Modello vocale |
+|---|---|
+| UAR (media dei richiami) | 46,8% |
+| Accuratezza | 47,1% |
+| Positivo / negativo / neutro | 68,1% |
+| Clip classificate "joy" | 532 su 1.334 |
 
-Per confronto: caso 14,3%, ascoltatori umani 66%, wav2vec2 fine-tuned sul dataset (paper) 82,45% UAR. Richiamo per emozione dopo la correzione: anger 68%, disgust 62%, fear 61%, joy 59%, neutral 67%, sadness 50%, surprise 27%.
-
-Dopo la correzione la confidenza è affidabile: con confidenza della voce almeno 0,5 la risposta è giusta nel 70% dei casi (su circa il 58% delle clip), con almeno 0,8 nel 91% (su circa il 10%). Il modello originale era molto sovra-confidente (94% di confidenza media per il 55% di correttezza).
+Per confronto: caso 14,3%, ascoltatori umani 66%, wav2vec2 fine-tuned sul dataset (paper) 82,45% UAR. Il modello risponde "joy" troppo spesso ed è molto sicuro di sé anche quando sbaglia (94% di confidenza media per il 55% di correttezza), quindi il suo punteggio va preso con cautela.
 
 ## Prime registrazioni personali (indicative)
 
-Misurate sul modello originale, prima della correzione. 8 registrazioni di una sola persona, quindi sono solo un'indicazione:
+8 registrazioni di una sola persona, quindi sono solo un'indicazione:
 
 - Voce: 5/8 corrette. Testo: 2/8. Fusione (peso 0,6): 4/8.
 - La voce distingue frasi uguali dette con toni diversi; il testo no.
@@ -154,8 +137,7 @@ Il servizio è stato collegato a un agente Jason nel ramo CateMiki di VEsNA-Unit
 
 | Componente | Giuste |
 |---|---|
-| Voce (originale) | 7/15 |
-| Voce (corretta) | 7/15 |
+| Voce | 7/15 |
 | Fusione semplice 0,6 | 5/15 |
 | Testo (FEEL-it) | 4/15 |
 
@@ -239,9 +221,6 @@ Osservazioni:
 | `valuta_fusioni.py` | Confronta fusioni e pesi sulle prove salvate, senza ricaricare i modelli |
 | `bert/valuta_bert.py` | Valuta un modello di emozioni dal testo su MELD, DailyDialog o Emotions dataset (emozioni, sentiment, tempi) |
 | `valuta_emozionalmente.py` | Valutazione del modello vocale su un campione di Emozionalmente |
-| `calibra_emozionalmente.py` | Addestra la correzione della voce e la confronta con il modello originale |
-| `calibrazione_voce.py` | Applica la correzione (legge `calibrazione.npz`) |
-| `calibrazione.npz` | Parametri della correzione (2 KB). Senza questo file la voce non viene corretta |
 | `test_audio.py` | Prova del solo modello vocale |
 | `prova_tts.py` | Esperimento facoltativo di sintesi vocale (richiede `openai` e una chiave API a pagamento) |
 
@@ -249,8 +228,8 @@ Osservazioni:
 
 - Le registrazioni personali sono poche e di una sola voce.
 - Emozionalmente è parlato recitato: non si sa quanto le cifre valgano per voce spontanea in VR, con altri microfoni.
-- Surprise resta la classe peggiore (27% di richiamo dopo la correzione, spesso scambiata per joy).
-- Il modello di testo (FEEL-it) è il punto debole: non ha la classe "neutro" e tende a rispondere `sadness` anche con alta confidenza. La correzione riguarda solo la voce.
+- Il modello vocale risponde "joy" troppo spesso e la sua confidenza è poco affidabile: la soglia sul punteggio dell'agente Jason (`Score >= 0.4`) viene superata quasi sempre.
+- Il modello di testo (FEEL-it) è il punto debole: non ha la classe "neutro" e tende a rispondere `sadness` anche con alta confidenza.
 - Il peso testo/voce (equa, 0,8) è scelto su poche registrazioni di una sola persona.
 - Il codice di integrazione con Unity/Jason (messaggio `mood`, piani dell'agente, registrazione dal microfono) è nel progetto VEsNA-Unity locale, non in questo repository.
 - I modelli di testo valutati e i tre dataset sono in inglese, mentre l'utente del VH parlerà italiano.
@@ -262,4 +241,4 @@ Osservazioni:
 - Y. Li et al., *DailyDialog: A Manually Labelled Multi-turn Dialogue Dataset*, IJCNLP 2017 (CC BY-NC-SA 4.0).
 - E. Saravia et al., *CARER: Contextualized Affect Representations for Emotion Recognition*, EMNLP 2018 (Emotions dataset).
 - J. Hartmann, *Emotion English DistilRoBERTa-base*, https://huggingface.co/j-hartmann/emotion-english-distilroberta-base/, 2022.
-- F. Catania, J. W. Wilke, F. Garzotto, *Emozionalmente: A Crowdsourced Corpus of Simulated Emotional Speech in Italian*, IEEE Transactions on Audio, Speech and Language Processing, vol. 33, 2025. DOI 10.1109/TASLPRO.2025.3540662. Dataset: DOI 10.5281/zenodo.12616095 (CC BY 4.0). La correzione della voce è addestrata su questo dataset.
+- F. Catania, J. W. Wilke, F. Garzotto, *Emozionalmente: A Crowdsourced Corpus of Simulated Emotional Speech in Italian*, IEEE Transactions on Audio, Speech and Language Processing, vol. 33, 2025. DOI 10.1109/TASLPRO.2025.3540662. Dataset: DOI 10.5281/zenodo.12616095 (CC BY 4.0).

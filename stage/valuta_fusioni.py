@@ -9,8 +9,6 @@ disgusto, neutro, oppure in inglese) e rilancia.
 """
 import csv, glob, json, os
 
-from calibrazione_voce import calibra as calibra_voce
-
 CART = "prove"
 ETICH = os.path.join(CART, "etichette.csv")
 NOMI = {"rabbia": "anger", "gioia": "joy", "tristezza": "sadness", "paura": "fear",
@@ -35,7 +33,11 @@ def top(d):
 prove = []
 for f in sorted(glob.glob(os.path.join(CART, "*.json"))):
     d = json.load(open(f, encoding="utf-8"))
+    # Nelle prove salvate con la vecchia versione "punteggi_voce" era corretto:
+    # i punteggi del modello originale sono in "punteggi_voce_grezza"
     if "punteggi_voce_grezza" in d:
+        d["punteggi_voce"] = d["punteggi_voce_grezza"]
+    if "punteggi_voce" in d:
         prove.append(d)
 if not prove:
     raise SystemExit("Nessuna prova in prove/: registra qualche frase con il servizio aggiornato.")
@@ -68,31 +70,28 @@ def acc(pred):
     return sum(a == b for a, b in zip(pred, y))
 
 
-grezza = [p["punteggi_voce_grezza"] for p in dati]
-corretta = [calibra_voce(g) for g in grezza]
+voce = [p["punteggi_voce"] for p in dati]
 testo = [p["punteggi_testo"] for p in dati]
 
 print("Componenti da sole:")
-print(f"  voce grezza    {acc([top(g) for g in grezza]):2d}/{n}")
-print(f"  voce corretta  {acc([top(c) for c in corretta]):2d}/{n}")
-print(f"  testo          {acc([top(t) for t in testo]):2d}/{n}\n")
+print(f"  voce   {acc([top(v) for v in voce]):2d}/{n}")
+print(f"  testo  {acc([top(t) for t in testo]):2d}/{n}\n")
 
 print("Fusioni (giuste su", n, "):")
-print("peso voce   " + "  ".join(f"{w/10:.1f}" for w in range(11)))
+print("peso voce  " + "  ".join(f"{w/10:.1f}" for w in range(11)))
 risultati = []
-for nome_v, voce in (("grezza", grezza), ("corretta", corretta)):
-    for modo in ("semplice", "equa"):
-        riga = []
-        for w in range(11):
-            pred = [fondi(t, a, w / 10, modo) for t, a in zip(testo, voce)]
-            k = acc([top(d) for d in pred])
-            riga.append(k)
-            risultati.append((k, w / 10, modo, nome_v, pred))
-        print(f"{modo:8s} {nome_v:8s} " + "  ".join(f"{k:3d}" for k in riga))
+for modo in ("semplice", "equa"):
+    riga = []
+    for w in range(11):
+        pred = [fondi(t, a, w / 10, modo) for t, a in zip(testo, voce)]
+        k = acc([top(d) for d in pred])
+        riga.append(k)
+        risultati.append((k, w / 10, modo, pred))
+    print(f"{modo:9s} " + "  ".join(f"{k:3d}" for k in riga))
 
-k, w, modo, nome_v, pred = max(risultati, key=lambda r: (r[0], r[1]))
-print(f"\nMigliore: modo={modo}, voce {nome_v}, peso voce={w}: {k}/{n}")
-print("Attuale  : modo=semplice, voce corretta, peso voce=0.6")
+k, w, modo, pred = max(risultati, key=lambda r: (r[0], r[1]))
+print(f"\nMigliore: modo={modo}, peso voce={w}: {k}/{n}")
+print("Attuale  : modo=equa, peso voce=0.8")
 
 print("\nSoglia di confidenza per la migliore (sopra soglia: quante, di cui giuste):")
 for s in (0.3, 0.4, 0.5, 0.6):
