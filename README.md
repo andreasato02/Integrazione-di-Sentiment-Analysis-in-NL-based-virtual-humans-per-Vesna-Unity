@@ -211,7 +211,6 @@ Osservazioni:
 | `bert/valuta_bert.py` | Valuta un modello di emozioni dal testo su MELD, DailyDialog o Emotions dataset (emozioni, sentiment, tempi) |
 | `valuta_emozionalmente.py` | Valutazione del modello vocale su un campione di Emozionalmente |
 | `test_audio.py` | Prova del solo modello vocale |
-| `prova_tts.py` | Esperimento facoltativo di sintesi vocale (richiede `openai` e una chiave API a pagamento) |
 
 ## Limiti noti
 
