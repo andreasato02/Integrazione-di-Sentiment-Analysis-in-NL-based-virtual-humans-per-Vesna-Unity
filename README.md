@@ -143,15 +143,6 @@ Il servizio è stato collegato a un agente Jason nel ramo CateMiki di VEsNA-Unit
 
 La fusione andava peggio della voce da sola: il testo rispondeva `sadness` anche a frasi neutre ("Domani vado all'università alle 9") e trascinava il risultato. Da qui il passaggio a `equa` con peso 0,8, che sulle 8 registrazioni di `casi.csv` dà 5/8 (testo da solo 2/8). Campione piccolo: i numeri sono indicativi.
 
-Per tarare la fusione su nuove registrazioni:
-
-```bash
-python patch_salva_prove.py   # una volta: ogni analisi viene salvata in prove/
-python valuta_fusioni.py      # confronta tutte le fusioni sulle prove salvate
-```
-
-`valuta_fusioni.py` chiede di etichettare le registrazioni in `prove/etichette.csv` e non ricarica i modelli.
-
 ## Emozioni dal testo: confronto di modelli su tre dataset
 
 `bert/valuta_bert.py` valuta un modello di emozioni dal testo (inglese) su uno di tre dataset, frase per frase e senza il contesto del dialogo. Misura emozioni e sentiment (accuratezza, UAR, F1 pesata, richiamo per classe, matrice di confusione) e il tempo per frase.
@@ -217,8 +208,6 @@ Osservazioni:
 | `analizza_audio.py` | Modelli, fusione, mappatura verso il vocabolario del VH |
 | `app.py` | Server Flask con gli endpoint `/mood` e `/mood/audio` |
 | `valuta.py` | Valutazione su `casi.csv`, produce `risultati.csv` |
-| `patch_salva_prove.py` | Fa salvare a `analizza_audio.py` ogni analisi in `prove/` |
-| `valuta_fusioni.py` | Confronta fusioni e pesi sulle prove salvate, senza ricaricare i modelli |
 | `bert/valuta_bert.py` | Valuta un modello di emozioni dal testo su MELD, DailyDialog o Emotions dataset (emozioni, sentiment, tempi) |
 | `valuta_emozionalmente.py` | Valutazione del modello vocale su un campione di Emozionalmente |
 | `test_audio.py` | Prova del solo modello vocale |
