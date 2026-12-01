@@ -91,8 +91,8 @@ Campi facoltativi di `/mood/audio`:
 2. Lancia:
 
    ```bash
-   python valuta.py casi.csv          # peso della voce 0.6 (default dello script)
-   python valuta.py casi.csv 0.7      # oppure un altro peso
+   python valuta.py casi.csv          # peso della voce 0.8, come nel prototipo
+   python valuta.py casi.csv 0.6      # oppure un altro peso
    ```
 
 Salva `risultati.csv` e stampa accuratezza di testo, voce e fusione, l'effetto del peso, i casi di discordanza e i tempi medi per fase.

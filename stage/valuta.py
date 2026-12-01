@@ -64,7 +64,7 @@ def leave_one_out(risultati, modo):
     return corretti / len(risultati), pesi_scelti
 
 
-def main(csv_in, peso=0.6):
+def main(csv_in, peso=0.8):
     cartella = os.path.dirname(os.path.abspath(csv_in))
     with open(csv_in, newline="", encoding="utf-8") as f:
         casi = list(csv.DictReader(f))
@@ -154,4 +154,4 @@ if __name__ == "__main__":
     if len(sys.argv) < 2:
         print("Uso: python valuta.py casi.csv [peso_voce]")
         sys.exit(1)
-    main(sys.argv[1], float(sys.argv[2]) if len(sys.argv) > 2 else 0.6)
+    main(sys.argv[1], float(sys.argv[2]) if len(sys.argv) > 2 else 0.8)
