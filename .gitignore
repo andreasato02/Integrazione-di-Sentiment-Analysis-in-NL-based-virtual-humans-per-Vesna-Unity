@@ -4,3 +4,4 @@ tts/
 *.pdf
 *.zip
 .env
+.DS_Store
