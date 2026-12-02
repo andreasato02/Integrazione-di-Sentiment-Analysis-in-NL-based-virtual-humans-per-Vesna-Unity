@@ -150,7 +150,7 @@ La fusione andava peggio della voce da sola: il testo rispondeva `sadness` anche
 **Modelli**
 
 - [`j-hartmann/emotion-english-distilroberta-base`](https://huggingface.co/j-hartmann/emotion-english-distilroberta-base) (default): DistilRoBERTa, 7 etichette (le stesse di MELD). Addestrato su 6 dataset, **tra cui MELD e l'Emotions dataset**.
-- [`boltuix/bert-emotion`](https://huggingface.co/boltuix/bert-emotion): BERT molto piccolo (~11M parametri, 45 MB), 13 etichette. Addestrato **sull'Emotions dataset**.
+- [`boltuix/bert-emotion`](https://huggingface.co/boltuix/bert-emotion): BERT molto piccolo (~11M parametri, 45 MB), 13 etichette. La scheda non dice su quali dati è addestrato (solo "custom" e "chatgpt"); le prime 6 etichette coincidono con quelle dell'Emotions dataset e lì fa il 94,7%, quindi **probabilmente l'Emotions dataset è tra i suoi dati**.
 
 **Dataset**
 
@@ -184,7 +184,7 @@ Le etichette dei modelli sono ridotte a quelle del dataset (per boltuix: love, d
 |---|---|---|---|
 | **DailyDialog** (non visto) | 81,7% (neutral) | 56,1% / 40,4% | **61,1% / 52,1%** |
 | MELD (visto da j-hartmann) | 48,1% (neutral) | 44,6% / 27,3% | 49,8% / 39,4% |
-| Emotions dataset (visto da entrambi) | 34,8% (joy) | 94,7% / 93,5% | 84,0% / 73,9% |
+| Emotions dataset (visto da j-hartmann, probabilmente anche da boltuix) | 34,8% (joy) | 94,7% / 93,5% | 84,0% / 73,9% |
 
 **Risultati sul sentiment** (accuratezza / UAR)
 
@@ -198,7 +198,7 @@ Osservazioni:
 
 - **DailyDialog:** j-hartmann riconosce molto meglio le emozioni minori (anger 32% contro 14%, disgust 49% contro 19%, surprise 80% contro 52%) e scambia meno spesso il neutro per joy (richiamo di neutral 64% contro 54%), ma riconosce meno joy (45% contro 78%). Entrambi restano sotto chi risponde sempre "neutral": il problema principale è che danno un'emozione a frasi neutre. Nel sentiment j-hartmann trova molto meglio il negativo (81% contro 46%), boltuix il positivo (79% contro 49%).
 - **MELD:** boltuix va peggio di chi risponde sempre "neutral"; delle 345 frasi arrabbiate, 67 le classifica `joy`.
-- **Emotions dataset:** il 94,7% di boltuix riflette l'addestramento sullo stesso dataset. j-hartmann non ha la classe love (richiamo 0%, finisce quasi tutta in joy).
+- **Emotions dataset:** il 94,7% di boltuix, vicino al 92–96% dei BERT addestrati proprio su questo dataset, fa pensare che l'abbia visto in addestramento (la scheda non lo dice). j-hartmann non ha la classe love (richiamo 0%, finisce quasi tutta in joy).
 - **Velocità** (MacBook Air M2, mediana per frase): boltuix ~3 ms, j-hartmann ~7 ms. Entrambi adatti al tempo reale.
 
 ## File

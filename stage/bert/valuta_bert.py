@@ -9,7 +9,9 @@ non dice nulla sulla generalizzazione):
       joy, neutral, sadness, surprise); addestrato anche su MELD e sull'Emotions
       dataset -> l'unico dataset davvero nuovo e' dailydialog.
       Non ha "love": su emotion quella classe non viene mai predetta.
-  boltuix/bert-emotion  13 etichette; addestrato sull'Emotions dataset.
+  boltuix/bert-emotion  13 etichette; la scheda nomina solo dati "custom" e
+      "chatgpt", ma etichette e risultati fanno pensare che abbia visto anche
+      l'Emotions dataset.
 
 Dataset:
 
