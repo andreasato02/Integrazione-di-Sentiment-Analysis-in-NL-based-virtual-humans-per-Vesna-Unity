@@ -1,13 +1,13 @@
 """
 Valuta un modello di classificazione delle emozioni (default:
 j-hartmann/emotion-english-distilroberta-base, si cambia con --modello) su uno
-di tre dataset (solo testo, inglese), frase per frase e senza contesto.
+di quattro dataset (solo testo, inglese), frase per frase e senza contesto.
 
 Modelli provati e dataset visti in addestramento (il risultato su quei dataset
 non dice nulla sulla generalizzazione):
   j-hartmann/emotion-english-distilroberta-base  7 etichette (anger, disgust, fear,
       joy, neutral, sadness, surprise); addestrato anche su MELD e sull'Emotions
-      dataset -> l'unico dataset davvero nuovo e' dailydialog.
+      dataset -> i dataset davvero nuovi sono dailydialog e headlines.
       Non ha "love": su emotion quella classe non viene mai predetta.
   boltuix/bert-emotion  13 etichette; la scheda nomina solo dati "custom" e
       "chatgpt", ma etichette e risultati fanno pensare che abbia visto anche
@@ -22,12 +22,16 @@ Dataset (file da mettere nella cartella da cui si lancia lo script):
                di DailyDialog: un dialogo per riga, turni separati da "__eou__",
                un codice di emozione per turno. Stesse 7 emozioni di MELD.
                https://huggingface.co/datasets/roskoN/dailydialog/resolve/main/test.zip
+  headlines    otagoEmotion.csv: 5.353 titoli di giornale annotati a mano (Rozado et al.,
+               PLOS ONE 2022), righe "titolo,emozione". Stesse 7 emozioni di MELD.
+               Sta in analysisScripts.rar su https://doi.org/10.5281/zenodo.5144113
 
 Uso (nel venv: source venv/bin/activate):
     python valuta_bert.py --dataset meld              # tutto il test set di MELD (~2600 frasi)
     python valuta_bert.py --dataset emotion --n 300   # prova veloce su 300 frasi
     python valuta_bert.py --dataset emotion --file val.txt   # un altro file nello stesso formato
     python valuta_bert.py --dataset dailydialog --modello boltuix/bert-emotion
+    python valuta_bert.py --dataset headlines
 
 Misura:
   - emozioni: accuratezza, UAR, F1 pesata, richiamo per classe, matrice di confusione
@@ -62,6 +66,12 @@ def leggi_emotion(percorso):
                 # divide sull'ultimo ";" nel caso la frase ne contenga uno
                 frase, emozione = riga.strip().rsplit(";", 1)
                 yield frase.strip(), emozione.strip().lower(), ""
+
+def leggi_headlines(percorso):
+    with open(percorso, newline="", encoding="utf-8", errors="replace") as fh:
+        for titolo, emozione in csv.reader(fh):
+            if re.search("[A-Za-z]", titolo):  # salta le righe senza testo (ce n'e' una)
+                yield titolo.strip(), emozione, ""
 
 CODICI_DAILYDIALOG = {"0": "neutral", "1": "anger", "2": "disgust", "3": "fear",
                       "4": "joy", "5": "sadness", "6": "surprise"}
@@ -110,6 +120,9 @@ DATASET = {
     "dailydialog": dict(file="dailydialog/dialogues_test.txt", leggi=leggi_dailydialog,
                         emozioni=EMOZIONI_7, mappa=MAPPA_7, sentiment=SENTIMENT_7,
                         titolo_sentiment="SENTIMENT (3 classi, ricavato dall'emozione, senza surprise)"),
+    "headlines": dict(file="otagoEmotion.csv", leggi=leggi_headlines,
+                      emozioni=EMOZIONI_7, mappa=MAPPA_7, sentiment=SENTIMENT_7,
+                      titolo_sentiment="SENTIMENT (3 classi, ricavato dall'emozione, senza surprise)"),
     "emotion": dict(file="test.txt", leggi=leggi_emotion,
                     emozioni=["anger", "fear", "joy", "love", "sadness", "surprise"],
                     # love e desire restano love, disgust diventa anger; neutral e
