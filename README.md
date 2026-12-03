@@ -123,9 +123,9 @@ Per confronto: caso 14,3%, ascoltatori umani 66%, wav2vec2 fine-tuned sul datase
 
 ## Prime registrazioni personali (indicative)
 
-8 registrazioni di una sola persona, quindi sono solo un'indicazione:
+7 registrazioni di una sola persona, quindi sono solo un'indicazione:
 
-- Voce: 5/8 corrette. Testo: 2/8. Fusione (peso 0,6): 4/8.
+- Voce: 4/7 corrette. Testo: 2/7. Fusione (peso 0,6): 3/7.
 - La voce distingue frasi uguali dette con toni diversi; il testo no.
 - La rabbia è l'emozione più difficile da riconoscere dalla voce.
 - Il modello di testo non ha una classe "neutro" e tende a rispondere `sadness` a frasi neutre.
@@ -141,7 +141,7 @@ Il servizio è stato collegato a un agente Jason nel ramo CateMiki di VEsNA-Unit
 | Fusione semplice 0,6 | 5/15 |
 | Testo (FEEL-it) | 4/15 |
 
-La fusione andava peggio della voce da sola: il testo rispondeva `sadness` anche a frasi neutre ("Domani vado all'università alle 9") e trascinava il risultato. Da qui il passaggio a `equa` con peso 0,8, che sulle 8 registrazioni di `casi.csv` dà 5/8 (testo da solo 2/8). Campione piccolo: i numeri sono indicativi.
+La fusione andava peggio della voce da sola: il testo rispondeva `sadness` anche a frasi neutre ("Domani vado all'università alle 9") e trascinava il risultato. Da qui il passaggio a `equa` con peso 0,8, che sulle 7 registrazioni di `casi.csv` dà 4/7 (testo da solo 2/7). Campione piccolo: i numeri sono indicativi.
 
 ## Emozioni dal testo: confronto di modelli su quattro dataset
 

@@ -1,9 +1,8 @@
 file,atteso,testo,da_testo,da_voce,finale_semplice,finale_equa,t_asr,t_testo,t_voce,t_tot
-audio/01.m4a,anger,Non ci credo.,sadness,disgust,disgust,disgust,2.997,0.049,1.179,4.225
-audio/02.m4a,sadness,Non si credo.,sadness,sadness,sadness,sadness,0.941,0.016,0.216,1.173
-audio/03.m4a,joy,Non ci credo.,sadness,joy,joy,joy,0.894,0.013,0.123,1.03
-audio/04.m4a,anger,Domani vado al supermercato.,sadness,fear,fear,fear,1.241,0.029,0.329,1.599
-audio/05.m4a,sadness,domani vado dal supermercato,sadness,sadness,sadness,sadness,1.174,0.017,0.353,1.544
-audio/06.m4a,joy,dispacco la vace!,anger,joy,joy,joy,1.091,0.018,0.176,1.286
-audio/07.m4a,anger,"Giuro ti scuolaio, zio!",joy,anger,anger,anger,1.291,0.038,0.388,1.717
-audio/08.m4a,anger,Non ci credo!,sadness,joy,joy,joy,0.891,0.012,0.146,1.049
+audio/01.m4a,anger,Non ci credo.,sadness,disgust,disgust,disgust,11.056,0.081,0.71,11.847
+audio/02.m4a,sadness,Non si credo.,sadness,sadness,sadness,sadness,1.258,0.019,0.768,2.045
+audio/03.m4a,joy,Non ci credo.,sadness,joy,joy,joy,1.325,0.038,0.901,2.264
+audio/04.m4a,anger,Domani vado al supermercato.,sadness,fear,fear,fear,1.355,0.07,0.77,2.196
+audio/05.m4a,sadness,domani vado dal supermercato,sadness,sadness,sadness,sadness,1.213,0.016,0.331,1.56
+audio/06.m4a,joy,dispacco la vace!,anger,joy,joy,joy,1.006,0.032,0.146,1.184
+audio/08.m4a,anger,Non ci credo!,sadness,joy,joy,joy,0.867,0.015,0.137,1.018
