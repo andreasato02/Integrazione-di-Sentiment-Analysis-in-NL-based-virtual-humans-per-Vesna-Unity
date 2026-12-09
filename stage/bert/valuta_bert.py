@@ -1,4 +1,14 @@
 """
+UAR (unweighted average recall): media dei recall delle singole classi, senza
+pesarle per la loro frequenza:
+
+           1    C      TP_c
+    UAR = ---   Σ   -----------
+           C   c=1  TP_c + FN_c
+
+con C il numero di classi, TP_c e FN_c i veri positivi e i falsi negativi della
+classe c.
+
 Valuta un modello di classificazione delle emozioni (default:
 j-hartmann/emotion-english-distilroberta-base, si cambia con --modello) su uno
 di quattro dataset (solo testo, inglese), frase per frase e senza contesto.
